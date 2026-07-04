@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Service des Excuses Officielles</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper: #F2ECDD;
+    --paper-dark: #E8DFC8;
+    --ink: #232323;
+    --stamp: #B33A3A;
+    --navy: #2E3A59;
+    --line: #C9BFA6;
+  }
+  *{box-sizing:border-box;}
+  html,body{
+    margin:0;
+    min-height:100vh;
+    background: var(--paper-dark);
+    background-image:
+      radial-gradient(circle at 20% 10%, rgba(0,0,0,0.03), transparent 40%),
+      radial-gradient(circle at 80% 90%, rgba(0,0,0,0.03), transparent 40%);
+    font-family: 'Special Elite', monospace;
+    color: var(--ink);
+    display:flex;
+    align-items:flex-start;
+    justify-content:center;
+    padding: 40px 16px;
+  }
+  .memo{
+    width:100%;
+    max-width: 640px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    box-shadow: 0 2px 0 var(--line), 0 20px 40px -20px rgba(0,0,0,0.35);
+    padding: 36px 32px 40px;
+    position: relative;
+    overflow: hidden;
+  }
+  .memo::before{
+    content:"";
+    position:absolute; inset:0;
+    background-image: repeating-linear-gradient(
+      0deg, rgba(0,0,0,0.015) 0px, rgba(0,0,0,0.015) 1px, transparent 1px, transparent 3px
+    );
+    pointer-events:none;
+  }
+  .letterhead{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    border-bottom: 2px solid var(--ink);
+    padding-bottom: 10px;
+    margin-bottom: 18px;
+    font-family:'IBM Plex Mono', monospace;
+  }
+  .letterhead .org{
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--navy);
+    font-weight:600;
+  }
+  .letterhead .org small{
+    display:block;
+    font-size:10px;
+    letter-spacing:1px;
+    color:#6b6558;
+    font-weight:400;
+    margin-top:3px;
+  }
+  .letterhead .ref{
+    font-size: 11px;
+    color:#6b6558;
+    text-align:right;
+  }
+  .memo-title{
+    font-size: clamp(26px, 5vw, 34px);
+    line-height:1.15;
+    margin: 4px 0 2px;
+  }
+  .memo-sub{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color:#6b6558;
+    margin-bottom: 26px;
+    letter-spacing:0.5px;
+  }
+  .field{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--navy);
+    margin-bottom: 6px;
+  }
+  .document{
+    min-height: 150px;
+    font-size: 19px;
+    line-height: 1.75;
+    border-top: 1px dashed var(--line);
+    border-bottom: 1px dashed var(--line);
+    padding: 22px 0;
+    margin-bottom: 6px;
+    position: relative;
+  }
+  #excuse-text{
+    display:inline;
+  }
+  .caret{
+    display:inline-block;
+    width:9px; height:1.1em;
+    background: var(--ink);
+    vertical-align:text-bottom;
+    animation: blink 1s steps(1) infinite;
+  }
+  @keyframes blink{ 50%{ opacity:0; } }
+  .stamp-zone{
+    position:relative;
+    height: 92px;
+    margin: 14px 0 6px;
+    display:flex;
+    align-items:center;
+    justify-content:flex-end;
+  }
+  .stamp{
+    font-family:'IBM Plex Mono', monospace;
+    font-weight:600;
+    color: var(--stamp);
+    border: 3px solid var(--stamp);
+    border-radius: 6px;
+    padding: 8px 16px;
+    font-size: 15px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    transform: rotate(-8deg) scale(0.5);
+    opacity: 0;
+    position: relative;
+    filter: blur(0.2px);
+    box-shadow: 0 0 0 1px var(--stamp) inset;
+  }
+  .stamp::after{
+    content: attr(data-num);
+    position:absolute;
+    bottom:-16px; right:2px;
+    font-size:9px;
+    letter-spacing:1px;
+    color: var(--stamp);
+    opacity:0.7;
+  }
+  .stamp.show{
+    animation: thump 0.35s ease-out forwards;
+  }
+  @keyframes thump{
+    0%{ transform: rotate(-8deg) scale(1.7); opacity:0; }
+    60%{ transform: rotate(-8deg) scale(0.92); opacity:1; }
+    100%{ transform: rotate(-8deg) scale(1); opacity:1; }
+  }
+  .actions{
+    display:flex;
+    flex-wrap:wrap;
+    gap: 10px;
+    margin-top: 18px;
+  }
+  button{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor:pointer;
+    border-radius: 2px;
+    padding: 13px 18px;
+    transition: transform 0.08s ease, background 0.15s ease;
+  }
+  button:active{ transform: translateY(1px); }
+  #generate{
+    flex: 1 1 220px;
+    background: var(--navy);
+    color: var(--paper);
+    border: 1px solid var(--navy);
+    font-weight:600;
+  }
+  #generate:hover{ background:#26314d; }
+  .secondary{
+    background: transparent;
+    color: var(--ink);
+    border: 1px solid var(--ink);
+  }
+  .secondary:hover{ background: rgba(0,0,0,0.05); }
+  .toast{
+    position: fixed;
+    bottom: 24px; left:50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--ink);
+    color: var(--paper);
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 12px;
+    padding: 10px 16px;
+    border-radius: 3px;
+    opacity: 0;
+    pointer-events:none;
+    transition: all 0.25s ease;
+    letter-spacing: 0.5px;
+  }
+  .toast.show{
+    opacity:1;
+    transform: translateX(-50%) translateY(0);
+  }
+  footer{
+    text-align:center;
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: #8a8471;
+    margin-top: 18px;
+    letter-spacing: 0.5px;
+  }
+  @media (prefers-reduced-motion: reduce){
+    .stamp.show, .caret{ animation: none; opacity:1; transform: rotate(-8deg) scale(1);}
+  }
+  @media (max-width:480px){
+    .memo{ padding: 26px 20px 30px; }
+    .document{ font-size:17px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="memo">
+  <div class="letterhead">
+    <div class="org">Service des Excuses Officielles
+      <small>Bureau central de la justification</small>
+    </div>
+    <div class="ref" id="ref">N° <span id="ref-num">00000</span></div>
+  </div>
+
+  <h1 class="memo-title">Note de service</h1>
+  <div class="memo-sub">Objet — justification d'absence, de retard ou de mission non aboutie</div>
+
+  <div class="field">Motif consigné</div>
+  <div class="document">
+    <span id="excuse-text">Cliquez sur « Tamponner une excuse » pour recevoir votre justification officielle.</span><span class="caret" id="caret"></span>
+  </div>
+
+  <div class="stamp-zone">
+    <div class="stamp" id="stamp" data-num="">Approuvé</div>
+  </div>
+
+  <div class="actions">
+    <button id="generate">Tamponner une excuse</button>
+    <button class="secondary" id="copy">Copier</button>
+    <button class="secondary" id="share">Partager</button>
+  </div>
+</div>
+
+<div class="toast" id="toast">Copié dans le presse-papiers</div>
+
+<footer>Document sans aucune valeur légale, administrative, ni morale.</footer>
+
+<script>
+const openers = [
+  "Je ne pourrai pas être présent aujourd'hui car",
+  "Veuillez excuser mon retard : ",
+  "Le dossier n'a pas pu être finalisé parce que",
+  "La réunion n'a pas pu être honorée en raison du fait que",
+  "Je me vois contraint de reporter cet engagement car"
+];
+
+const causes = [
+  "mon imprimante a développé une conscience et refuse désormais d'imprimer autre chose que des haïkus",
+  "un pigeon s'est installé dans mon clavier et couve, semble-t-il, des œufs",
+  "j'ai été convoqué en urgence par mon plombier pour un différend philosophique sur la nature du calcaire",
+  "mon chat a supprimé mes fichiers en marchant sur un raccourci clavier qu'il maîtrise mieux que moi",
+  "j'étais coincé dans un ascenseur qui ne dessert, selon lui, que les étages impairs les jours de pluie",
+  "ma cravate s'est retrouvée nouée à celle d'un collègue par mégarde et nous n'avons pas réussi à nous détacher",
+  "le GPS m'a redirigé vers une réunion qui se tenait, en réalité, en 2019",
+  "j'ai dû négocier la garde partagée d'une plante verte avec le service voisin",
+  "ma montre s'est mise à l'heure de Tokyo sans mon consentement",
+  "le café de la machine a refusé de sortir tant que je n'aurais pas dit s'il te plaît",
+  "j'ai été retenu par un canard qui traversait le parking en exigeant le respect du passage piéton",
+  "mon ombre est arrivée en avance et a pris ma place en réunion",
+  "le Wi-Fi de l'immeuble a exigé un tribut sous forme de mots croisés terminés",
+  "j'ai dû réconforter mon collègue de bureau, une fougère, suite à une mauvaise nouvelle météo",
+  "un livreur m'a confondu avec le destinataire d'un lot de 40 kilos de nouilles instantanées",
+  "l'agenda partagé a fusionné mon rendez-vous avec celui d'un mariage à Lisbonne",
+  "ma voiture a refusé de démarrer tant que je n'aurais pas retenu le nom de son mécanicien préféré",
+  "j'ai été pris dans les embouteillages d'une manifestation de girafes en peluche géantes",
+  "le photocopieur a pris feu, symboliquement, en refusant d'imprimer un PDF mal nommé",
+  "mon voisin a organisé une répétition de fanfare précisément au-dessus de mon lit à 6h du matin",
+  "j'ai dû expliquer à mon frigo pourquoi il n'était pas invité à la réunion malgré ses bourdonnements insistants",
+  "un essaim d'abeilles syndiquées bloque l'accès au parking depuis ce matin",
+  "ma boîte mail a atteint un état de zen si profond qu'elle refuse d'envoyer quoi que ce soit",
+  "j'ai été nommé médiateur d'un conflit entre deux distributeurs de boissons du même étage",
+  "mon horoscope du jour déconseillait formellement toute prise de décision avant 15h",
+  "le service informatique m'a mis en attente musicale depuis exactement trois jours",
+  "j'ai dû rendre un service urgent à un rond-point qui ne savait plus dans quel sens tourner",
+  "ma to-do list a pris vie et a organisé une grève interne pour exiger de meilleures conditions de tâches",
+  "j'ai été retardé par un débat houleux sur la véritable orthographe du mot « portemanteau »",
+  "le stylo officiel du service a refusé de signer quoi que ce soit sans un préavis de 48 heures"
+];
+
+const addenda = [
+  "Je reste bien entendu disponible dès que la situation redeviendra raisonnable.",
+  "Cette situation, je le précise, échappe entièrement à ma volonté.",
+  "Je tiens à votre disposition tout justificatif que la science n'aurait pas encore expliqué.",
+  "Je vous prie de considérer cette note comme définitive et irrévocable.",
+  "Un rapport plus détaillé suivra, si la situation daigne se stabiliser."
+];
+
+function pick(arr){ return arr[Math.floor(Math.random() * arr.length)]; }
+
+function buildExcuse(){
+  return `${pick(openers)} ${pick(causes)}. ${pick(addenda)}`;
+}
+
+const excuseEl = document.getElementById('excuse-text');
+const stampEl = document.getElementById('stamp');
+const refNum = document.getElementById('ref-num');
+const toast = document.getElementById('toast');
+let typing = false;
+
+function randomRef(){
+  return String(Math.floor(Math.random()*90000)+10000);
+}
+
+function typeText(text){
+  return new Promise(resolve => {
+    typing = true;
+    excuseEl.textContent = '';
+    let i = 0;
+    const speed = Math.max(6, Math.min(14, 900 / text.length));
+    const interval = setInterval(() => {
+      excuseEl.textContent += text[i];
+      i++;
+      if(i >= text.length){
+        clearInterval(interval);
+        typing = false;
+        resolve();
+      }
+    }, speed);
+  });
+}
+
+async function generate(){
+  if(typing) return;
+  stampEl.classList.remove('show');
+  void stampEl.offsetWidth;
+  const text = buildExcuse();
+  refNum.textContent = randomRef();
+  await typeText(text);
+  stampEl.dataset.num = 'DOC-' + randomRef();
+  stampEl.classList.add('show');
+}
+
+function showToast(msg){
+  toast.textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 1800);
+}
+
+document.getElementById('generate').addEventListener('click', generate);
+
+document.getElementById('copy').addEventListener('click', () => {
+  const text = excuseEl.textContent;
+  if(!text || typing){ showToast('Générez d\'abord une excuse'); return; }
+  navigator.clipboard.writeText(text).then(() => {
+    showToast('Copié dans le presse-papiers');
+  }).catch(() => {
+    showToast('Impossible de copier');
+  });
+});
+
+document.getElementById('share').addEventListener('click', () => {
+  const text = excuseEl.textContent;
+  if(!text || typing){ showToast('Générez d\'abord une excuse'); return; }
+  if(navigator.share){
+    navigator.share({ title: 'Excuse officielle', text }).catch(() => {});
+  } else {
+    navigator.clipboard.writeText(text);
+    showToast('Lien copié — collez-le où vous voulez');
+  }
+});
+
+// initial ref number
+refNum.textContent = randomRef();
+</script>
+</body>
+</html>
